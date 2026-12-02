@@ -1,0 +1,39 @@
+{
+	"nodes":[
+		{"id":"82e713f00f9566b8","type":"group","x":-780,"y":1020,"width":1380,"height":280,"label":"Reviewers"},
+		{"id":"1dcf94e5f12f3f28","type":"text","text":"**Agent**: `specification-writer`\n**Model**: `GPT-6.2 Sol`\n**Effort**: `High`\n**Goal**: to write markdown specification for the requested change. \n\nThe markdown must be as concise and terse as possible, while still retaining all important information, because whoever reviews it must be able to read it and understand it quickly.\n\nThe requested change must be broken down into small, implementable tasks, that are relatively easy for a human to review on a pull request. Huge diffs and/or too many files edited at once are hard to review. \n\nTasks must be numbered, and highlight any dependency between them, so their implementation can be offloaded later to other agents in the correct order.\n\nThe output is `specification.md`","x":-580,"y":-360,"width":980,"height":370},
+		{"id":"d018e4bb2f38f3da","type":"text","text":"Ask the user to review and explicitly approve the specification","x":-580,"y":140,"width":980,"height":60},
+		{"id":"7dda20fc434db86d","type":"text","text":"APPROVED","x":-580,"y":250,"width":980,"height":60,"color":"4"},
+		{"id":"dc6af2bd086e5472","type":"text","text":"CHANGES REQUESTED","x":570,"y":140,"width":300,"height":60,"color":"2"},
+		{"id":"a51094a922dbc5e2","type":"text","text":"Resume `specification-writer`.","x":570,"y":10,"width":300,"height":60},
+		{"id":"a80a273f631fa316","type":"text","text":"**Agent**: `engineer`\n**Model**: `GPT-6.2 Sol`\n**Effort**: `High`\n**Goal**: To implement the specification, from `specification.md`.\n\nImplement the changes while following established patterns in the repository\n\nValidate the changes by executing any relevant automated tests (unit- or integration), read available logs and telemetry, and also exercise the changed behavior through its normal entry point when applicable. For example, use a browser for web UI changes.\n\nIf a required check is blocked and no alternative verifies the same behavior or risk, pause further implementation, state what remains unverified, and leave the work incomplete. Report a check as passed only if it ran and passed.","x":-580,"y":420,"width":980,"height":320},
+		{"id":"f42eae1284f2cef9","type":"text","text":"**Agent**: `security-review`\n**Model**: `GPT-6.2 Sol`\n**Effort**: `High`\n**Goal**: review from a security perspective","x":-760,"y":1040,"width":320,"height":240},
+		{"id":"06eb2cb3adb3e56b","type":"text","text":"**Agent**: `ux-review`\n**Model**: `GPT-6.2 Sol`\n**Effort**: `High`\n**Goal**: review from an user experience perspective (if applicable)","x":-420,"y":1040,"width":320,"height":240},
+		{"id":"44a6fdb81b71f82e","type":"text","text":"**Agent**: `ui-review`\n**Model**: `GPT-6.2 Sol`\n**Effort**: `High`\n**Goal**: review from an UI design perspective (if applicable)","x":-80,"y":1040,"width":320,"height":240},
+		{"id":"4858c51ad33c034b","type":"text","text":"**Agent**: `code-review`\n**Model**: `GPT-6.2 Sol`\n**Effort**: `High`\n**Goal**: review from a technical perspective, check that the implementation is technically correct, matches existing patterns in the repository, does not break guidelines, is the simplest possible solution, etc.","x":260,"y":1040,"width":320,"height":240},
+		{"id":"df9540bb72eff5f9","type":"text","text":"All 4 reviews PASS","x":-580,"y":1440,"width":980,"height":60,"color":"4"},
+		{"id":"a81e080f994bfc7f","type":"text","text":"Wait for all 4 reviews","x":-580,"y":1340,"width":980,"height":60},
+		{"id":"b98a78c55da5c322","type":"text","text":"CHANGES REQUESTED","x":880,"y":1340,"width":300,"height":60,"color":"2"},
+		{"id":"201dbfaca1b2188f","type":"text","text":"Resume `engineer`.\n\nMaximum of  2 rounds.","x":920,"y":740,"width":220,"height":120},
+		{"id":"1d644439f5906b39","type":"text","text":"Summarize what happened during the orchestration cycle, in a terse and concise fashion, and persist it into a markdown file.\n\nThe output is `history.md`.\n\nOnly ever append to the file, never overwrite it.","x":-580,"y":1560,"width":980,"height":180},
+		{"id":"a04a74d066022837","type":"text","text":"Skill: `factory`\nInput: `feature- or change request`\n\nThe skill will help the user to create a very high level implementation plan for their request.\n\nFor example, if the user needs a dashboard, but did not clarify what data should be displayed, ask questions until the full scope is clear.\n\nOnce the user is satisfied with the plan, continue with the rest of the loop:","x":-580,"y":-880,"width":980,"height":240},
+		{"id":"47c533e48a2d7502","type":"text","text":"Current session becomes the `orchestrator`, which then executes the rest of the loop","x":-580,"y":-560,"width":980,"height":60}
+	],
+	"edges":[
+		{"id":"b24f3e7bf500484a","fromNode":"47c533e48a2d7502","fromSide":"bottom","toNode":"1dcf94e5f12f3f28","toSide":"top","label":"call agent"},
+		{"id":"ecec972b408aa06a","fromNode":"1dcf94e5f12f3f28","fromSide":"bottom","toNode":"d018e4bb2f38f3da","toSide":"top","label":"wait for the agent to finish"},
+		{"id":"b775fa2589598dc7","fromNode":"201dbfaca1b2188f","fromSide":"top","toNode":"a80a273f631fa316","toSide":"right"},
+		{"id":"9752e4cadb2fb544","fromNode":"a04a74d066022837","fromSide":"bottom","toNode":"47c533e48a2d7502","toSide":"top"},
+		{"id":"ee24cefac8e8eb3d","fromNode":"7dda20fc434db86d","fromSide":"bottom","toNode":"a80a273f631fa316","toSide":"top","label":"call agent"},
+		{"id":"5183ce10f06bf2bd","fromNode":"d018e4bb2f38f3da","fromSide":"right","toNode":"dc6af2bd086e5472","toSide":"left"},
+		{"id":"d3f71c8e44b7c816","fromNode":"a51094a922dbc5e2","fromSide":"top","toNode":"1dcf94e5f12f3f28","toSide":"right"},
+		{"id":"2042d2a7e811c627","fromNode":"dc6af2bd086e5472","fromSide":"top","toNode":"a51094a922dbc5e2","toSide":"bottom"},
+		{"id":"afad274f83608a73","fromNode":"d018e4bb2f38f3da","fromSide":"bottom","toNode":"7dda20fc434db86d","toSide":"top"},
+		{"id":"d0a0e83a9018c67f","fromNode":"a80a273f631fa316","fromSide":"bottom","toNode":"82e713f00f9566b8","toSide":"top","label":"wait for agent to finish, then call all review agents in parallel"},
+		{"id":"b667bb4c76a8a2d9","fromNode":"82e713f00f9566b8","fromSide":"bottom","toNode":"a81e080f994bfc7f","toSide":"top"},
+		{"id":"fb1e8c7dcb74a005","fromNode":"a81e080f994bfc7f","fromSide":"bottom","toNode":"df9540bb72eff5f9","toSide":"top"},
+		{"id":"f1ceded2a3610bea","fromNode":"a81e080f994bfc7f","fromSide":"right","toNode":"b98a78c55da5c322","toSide":"left"},
+		{"id":"35c546a9a405c5a5","fromNode":"b98a78c55da5c322","fromSide":"top","toNode":"201dbfaca1b2188f","toSide":"bottom"},
+		{"id":"7d28a83304ac5992","fromNode":"df9540bb72eff5f9","fromSide":"bottom","toNode":"1d644439f5906b39","toSide":"top"}
+	]
+}
